@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elira Couture — Gestión de Alquiler</title>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --ink: #1A1A1A;
+      --muted: #6B655E;
+      --wood: #C5A880;
+      --wood-soft: #F3ECE1;
+      --border: #E5DED3;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --ok: #067647;
+      --ok-bg: #ECFDF3;
+      --warn: #B54708;
+      --warn-bg: #FFFAEB;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+    .brand span { font-size: 12px; letter-spacing: 0.18em; color: var(--muted); text-transform: uppercase; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin-top: 0; font-size: 17px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .btn {
+      background: var(--ink);
+      color: #fff;
+      border: 1px solid var(--ink);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-wood { background: var(--wood); color: #1A1A1A; border-color: var(--wood); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #FECDCA; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      background: var(--wood-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--wood); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .toolbar input, .toolbar select { max-width: 220px; }
+    .list { display: grid; gap: 12px; }
+    .item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .b-ok { background: var(--ok-bg); color: var(--ok); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-danger { background: var(--danger-bg); color: var(--danger); }
+    .b-wood { background: var(--wood-soft); color: #5C4626; }
+    .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.2); vertical-align: middle; margin-right: 5px; }
+    .color-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin: 2px 4px 2px 0;
+    }
+    .note-box {
+      border-left: 4px solid var(--wood);
+      background: var(--wood-soft);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .acc-row { display: grid; grid-template-columns: 1fr 110px auto; gap: 8px; margin-top: 6px; align-items: center; }
+    .color-row { display: grid; grid-template-columns: 1fr 64px auto; gap: 8px; margin-top: 6px; align-items: center; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 0; text-transform: uppercase; }
+    .cal-day {
+      min-height: 68px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 12px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.busy { background: var(--wood-soft); border-color: var(--wood); }
+    .cal-day.ret { background: var(--warn-bg); border-color: #F79009; }
+    .cal-day .num { font-weight: 700; }
+    .cal-dot { display: block; font-size: 10px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: var(--radius); max-width: 480px; width: 100%; padding: 20px; border: 1px solid var(--border); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .money { font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Elira Couture</h1>
+      <span>Gestión interna de alquiler</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm" onclick="exportData()">Exportar respaldo (JSON)</button>
+      <label class="btn btn-outline btn-sm" style="margin:0;cursor:pointer;">
+        Importar respaldo
+        <input type="file" accept=".json" style="display:none" onchange="importData(event)" />
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpis" id="kpis"></section>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="reservas" onclick="switchTab('reservas', this)">Reservas y Clientas</button>
+      <button class="tab" data-tab="clientas" onclick="switchTab('clientas', this)">Clientas</button>
+      <button class="tab" data-tab="inventario" onclick="switchTab('inventario', this)">Inventario de Vestidos</button>
+      <button class="tab" data-tab="calendario" onclick="switchTab('calendario', this)">Calendario</button>
+    </div>
+
+    <!-- RESERVAS -->
+    <section id="panel-reservas" class="panel active">
+      <div class="card">
+        <h2 id="res-form-title">Nueva reserva</h2>
+        <form id="res-form" onsubmit="saveReservation(event)">
+          <input type="hidden" id="res-id" />
+          <div class="grid">
+            <div>
+              <label>Clienta guardada (autocompleta)</label>
+              <select id="res-client-pick" onchange="onPickClient()">
+                <option value="">-- Elegir o escribir nueva --</option>
+              </select>
+            </div>
+            <div>
+              <label>Nombre de la clienta *</label>
+              <input id="res-client" required placeholder="Ej: Sara Benali" />
+            </div>
+            <div>
+              <label>WhatsApp / Teléfono (con +49 por defecto)</label>
+              <input id="res-phone" placeholder="Ej: +49 170 1234567" />
+            </div>
+            <div>
+              <label>Vestido *</label>
+              <select id="res-dress" required onchange="onSelectDressPrice()"></select>
+            </div>
+            <div>
+              <label>Color del vestido</label>
+              <select id="res-color"></select>
+            </div>
+            <div>
+              <label>Fecha de inicio *</label>
+              <input type="date" id="res-start" required />
+            </div>
+            <div>
+              <label>Fecha de devolución *</label>
+              <input type="date" id="res-end" required />
+            </div>
+            <div>
+              <label>Precio vestido (€)</label>
+              <input type="number" step="0.01" id="res-price" oninput="updateResTotals()" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label>Accesorios añadidos a la clienta</label>
+            <div class="chips">
+              <span class="chip" onclick="addAccRow('Cinturón dorado', 0)">+ Cinturón dorado</span>
+              <span class="chip" onclick="addAccRow('Collar y pendientes', 0)">+ Collar y pendientes</span>
+              <span class="chip" onclick="addAccRow('Pulsera y anillo', 0)">+ Pulsera y anillo</span>
+              <span class="chip" onclick="addAccRow('Bolso de mano', 0)">+ Bolso de mano</span>
+              <span class="chip" onclick="addAccRow('Diadema', 0)">+ Diadema</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addAccRow('', 0)">+ Otro accesorio</button>
+            </div>
+            <div id="acc-list"></div>
+          </div>
+
+          <div class="grid" style="margin-top:14px;">
+            <div>
+              <label>Total (vestido + accesorios)</label>
+              <input id="res-total" readonly style="background:var(--bg);font-weight:700;" />
+            </div>
+            <div>
+              <label>Dejado a cuenta / Pagado (€)</label>
+              <input type="number" step="0.01" id="res-paid" value="0" oninput="updateResTotals()" />
+            </div>
+            <div>
+              <label>Pendiente de cobro (€)</label>
+              <input id="res-pending" readonly style="background:var(--bg);font-weight:700;" />
+            </div>
+            <div>
+              <label>Fecha de señal</label>
+              <input type="date" id="res-deposit-date" />
+            </div>
+            <div>
+              <label>Fecha de pago final</label>
+              <input type="date" id="res-final-date" />
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label>Notas de la clienta / reserva</label>
+            <textarea id="res-notes" placeholder="Ej: Ajustar bajo, largo de mangas, hora de recogida, observaciones..."></textarea>
+          </div>
+
+          <div class="actions" style="margin-top:14px;">
+            <button type="submit" class="btn">Guardar reserva</button>
+            <button type="button" class="btn btn-outline" onclick="resetResForm()">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input id="res-search" placeholder="Buscar clienta, vestido, color, accesorio o nota..." oninput="renderReservations()" />
+          <select id="res-filter" onchange="renderReservations()">
+            <option value="all">Todas las reservas</option>
+            <option value="active">Activas</option>
+            <option value="due">Devuelve hoy / Próxima / Vencida</option>
+            <option value="pending">Con saldo pendiente</option>
+            <option value="returned">Devueltas</option>
+          </select>
+        </div>
+        <div class="list" id="res-list"></div>
+      </div>
+    </section>
+
+    <!-- CLIENTAS -->
+    <section id="panel-clientas" class="panel">
+      <div class="card">
+        <h2 id="cli-form-title">Añadir clienta</h2>
+        <form id="cli-form" onsubmit="saveClient(event)">
+          <input type="hidden" id="cli-id" />
+          <div class="grid">
+            <div>
+              <label>Nombre completo *</label>
+              <input id="cli-name" required placeholder="Ej: Sara Benali" />
+            </div>
+            <div>
+              <label>WhatsApp / Teléfono</label>
+              <input id="cli-phone" placeholder="Ej: +49 170 1234567" />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label>Notas fijas de la clienta (talla habitual, preferencias, etc.)</label>
+            <textarea id="cli-notes" placeholder="Ej: Talla M, suele recoger los viernes..."></textarea>
+          </div>
+          <div class="actions" style="margin-top:12px;">
+            <button type="submit" class="btn">Guardar clienta</button>
+            <button type="button" class="btn btn-outline" onclick="resetClientForm()">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input id="cli-search" placeholder="Buscar clienta por nombre o teléfono..." oninput="renderClients()" />
+        </div>
+        <div class="list" id="cli-list"></div>
+      </div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="panel-inventario" class="panel">
+      <div class="card">
+        <h2 id="dress-form-title">Añadir vestido</h2>
+        <form id="dress-form" onsubmit="saveDress(event)">
+          <input type="hidden" id="dress-id" />
+          <div class="grid">
+            <div>
+              <label>Nombre de la prenda *</label>
+              <input id="dress-name" required placeholder="Ej: Takshita Esmeralda" />
+            </div>
+            <div>
+              <label>Tipo</label>
+              <select id="dress-type">
+                <option value="Takshita">Takshita</option>
+                <option value="Caftán">Caftán</option>
+              </select>
+            </div>
+            <div>
+              <label>Talla</label>
+              <select id="dress-size">
+                <option value="Estándar">Estándar</option>
+                <option value="Pequeña (S)">Pequeña (S)</option>
+                <option value="Grande (L)">Grande (L)</option>
+              </select>
+            </div>
+            <div>
+              <label>Precio de alquiler (€) *</label>
+              <input type="number" step="0.01" id="dress-price" required value="50" />
+              <div class="chips">
+                <span class="chip" onclick="document.getElementById('dress-price').value=30">30 €</span>
+                <span class="chip" onclick="document.getElementById('dress-price').value=50">50 €</span>
+                <span class="chip" onclick="document.getElementById('dress-price').value=60">60 €</span>
+                <span class="chip" onclick="document.getElementById('dress-price').value=70">70 €</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;">
+            <label>Colores disponibles de este modelo</label>
+            <div class="chips">
+              <span class="chip" onclick="addColorRow('Negro', '#1A1A1A')">+ Negro</span>
+              <span class="chip" onclick="addColorRow('Marfil', '#F5F0E1')">+ Marfil</span>
+              <span class="chip" onclick="addColorRow('Verde esmeralda', '#0E6B4B')">+ Verde esmeralda</span>
+              <span class="chip" onclick="addColorRow('Burdeos', '#6E1D2C')">+ Burdeos</span>
+              <span class="chip" onclick="addColorRow('Azul noche', '#1B2A4A')">+ Azul noche</span>
+              <span class="chip" onclick="addColorRow('Dorado', '#C5A880')">+ Dorado</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addColorRow('', '#C5A880')">+ Otro color</button>
+            </div>
+            <div id="dress-colors-list"></div>
+          </div>
+
+          <div class="actions" style="margin-top:14px;">
+            <button type="submit" class="btn">Guardar vestido</button>
+            <button type="button" class="btn btn-outline" onclick="resetDressForm()">Limpiar</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input id="dress-search" placeholder="Buscar por nombre o color..." oninput="renderDresses()" />
+          <select id="dress-filter-size" onchange="renderDresses()">
+            <option value="">Todas las tallas</option>
+            <option value="Estándar">Estándar</option>
+            <option value="Pequeña (S)">Pequeña (S)</option>
+            <option value="Grande (L)">Grande (L)</option>
+          </select>
+          <select id="dress-filter-price" onchange="renderDresses()">
+            <option value="">Todas las tarifas</option>
+            <option value="30">30 €</option>
+            <option value="50">50 €</option>
+            <option value="60">60 €</option>
+            <option value="70">70 €</option>
+          </select>
+        </div>
+        <div class="list" id="dress-list"></div>
+      </div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section id="panel-calendario" class="panel">
+      <div class="card">
+        <div class="cal-header">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">◀</button>
+            <h2 id="cal-title" style="margin:0;min-width:170px;text-align:center;"></h2>
+            <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">▶</button>
+          </div>
+          <select id="cal-dress-filter" onchange="renderCalendar()" style="max-width:260px;"></select>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="card" id="cal-detail" style="display:none;"></div>
+    </section>
+  </main>
+
+  <!-- MODAL NOTA RÁPIDA -->
+  <div class="modal-bg" id="note-modal">
+    <div class="modal">
+      <h3 style="margin-top:0;">Notas de la clienta</h3>
+      <input type="hidden" id="modal-res-id" />
+      <textarea id="modal-note-text" rows="5" placeholder="Escribe aquí ajustes, largo, recogida..."></textarea>
+      <div class="actions" style="margin-top:12px;justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeNoteModal()">Cancelar</button>
+        <button class="btn btn-wood" onclick="saveQuickNote()">Guardar nota</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'elira_couture_data_v2';
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+      dresses: [
+        { id: 'd1', name: 'Takshita Marfil y Oro', type: 'Takshita', colors: [{ name: 'Marfil dorado', hex: '#E8DFCA' }, { name: 'Verde esmeralda', hex: '#0E6B4B' }], size: 'Estándar', price: 70 },
+        { id: 'd2', name: 'Caftán Negro Minimal', type: 'Caftán', colors: [{ name: 'Negro', hex: '#1A1A1A' }, { name: 'Burdeos', hex: '#6E1D2C' }], size: 'Pequeña (S)', price: 50 }
+      ],
+      reservations: [],
+      clients: []
+    };
+
+    function normalizeData() {
+      (state.dresses || []).forEach(d => {
+        if (!Array.isArray(d.colors)) {
+          d.colors = d.colorName ? [{ name: d.colorName, hex: d.colorHex || '#C5A880' }] : [];
+        }
+      });
+      if (!Array.isArray(state.clients)) state.clients = [];
+      // Añadir clientas existentes de reservas si aún no están en la agenda
+      (state.reservations || []).forEach(r => {
+        if (r.client && !state.clients.some(c => c.name.toLowerCase() === r.client.toLowerCase())) {
+          state.clients.push({ id: uid(), name: r.client, phone: r.phone || '', notes: '' });
+        }
+      });
+    }
+    normalizeData();
+
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function uid() { return 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); }
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function eur(n) { return (Number(n) || 0).toFixed(2).replace(/\.00$/, '') + ' €'; }
+
+    function switchTab(name, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('panel-' + name).classList.add('active');
+      if (name === 'calendario') renderCalendar();
+    }
+
+    function dressColors(d) {
+      if (!d) return [];
+      if (Array.isArray(d.colors)) return d.colors;
+      return d.colorName ? [{ name: d.colorName, hex: d.colorHex || '#C5A880' }] : [];
+    }
+
+    function totalUnits() {
+      return state.dresses.reduce((sum, d) => sum + Math.max(1, dressColors(d).length), 0);
+    }
+
+    function renderKPIs() {
+      const today = todayStr();
+      const active = state.reservations.filter(r => !r.returned);
+      const rentedNow = new Set(active.filter(r => r.start <= today && r.end >= today).map(r => r.dressId + '|' + (r.colorName || ''))).size;
+      const pendingMoney = active.reduce((acc, r) => acc + Math.max(0, calcTotal(r) - (Number(r.paid) || 0)), 0);
+      const dueSoon = active.filter(r => r.end <= today).length;
+      const units = totalUnits();
+      document.getElementById('kpis').innerHTML = `
+        <div class="kpi"><div class="label">Modelos / Colores</div><div class="val">${state.dresses.length} <span style="font-size:15px;color:var(--muted);">(${units})</span></div></div>
+        <div class="kpi"><div class="label">Disponibles hoy</div><div class="val">${Math.max(0, units - rentedNow)}</div></div>
+        <div class="kpi"><div class="label">Reservas activas</div><div class="val">${active.length}</div></div>
+        <div class="kpi"><div class="label">Devoluciones hoy / venc.</div><div class="val">${dueSoon}</div></div>
+        <div class="kpi"><div class="label">Pendiente de cobro</div><div class="val">${eur(pendingMoney)}</div></div>
+      `;
+    }
+
+    function calcTotal(r) {
+      const acc = (r.accessories || []).reduce((s, a) => s + (Number(a.price) || 0), 0);
+      return (Number(r.price) || 0) + acc;
+    }
+
+    function populateClientSelect() {
+      const sel = document.getElementById('res-client-pick');
+      const sorted = [...state.clients].sort((a, b) => a.name.localeCompare(b.name));
+      sel.innerHTML = '<option value="">-- Elegir o escribir nueva --</option>' +
+        sorted.map(c => `<option value="${c.id}">${esc(c.name)}${c.phone ? ' · ' + esc(c.phone) : ''}</option>`).join('');
+    }
+
+    function onPickClient() {
+      const id = document.getElementById('res-client-pick').value;
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('res-client').value = c.name;
+      document.getElementById('res-phone').value = c.phone || '';
+      if (c.notes && !document.getElementById('res-notes').value.trim()) {
+        document.getElementById('res-notes').value = c.notes;
+      }
+    }
+
+    function upsertClientFromRes(name, phone) {
+      const cleanName = name.trim();
+      if (!cleanName) return;
+      const existing = state.clients.find(c => c.name.toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        if (phone && !existing.phone) existing.phone = phone;
+      } else {
+        state.clients.push({ id: uid(), name: cleanName, phone: phone || '', notes: '' });
+      }
+    }
+
+    function saveClient(e) {
+      e.preventDefault();
+      const id = document.getElementById('cli-id').value;
+      const data = {
+        id: id || uid(),
+        name: document.getElementById('cli-name').value.trim(),
+        phone: document.getElementById('cli-phone').value.trim(),
+        notes: document.getElementById('cli-notes').value.trim()
+      };
+      if (id) {
+        const idx = state.clients.findIndex(c => c.id === id);
+        state.clients[idx] = data;
+      } else {
+        state.clients.unshift(data);
+      }
+      resetClientForm();
+      save();
+    }
+
+    function resetClientForm() {
+      document.getElementById('cli-form').reset();
+      document.getElementById('cli-id').value = '';
+      document.getElementById('cli-form-title').textContent = 'Añadir clienta';
+    }
+
+    function editClient(id) {
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('cli-id').value = c.id;
+      document.getElementById('cli-form-title').textContent = 'Editar clienta';
+      document.getElementById('cli-name').value = c.name;
+      document.getElementById('cli-phone').value = c.phone || '';
+      document.getElementById('cli-notes').value = c.notes || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteClient(id) {
+      if (!confirm('¿Eliminar esta clienta de la agenda?')) return;
+      state.clients = state.clients.filter(c => c.id !== id);
+      save();
+    }
+
+    function reserveForClient(id) {
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      const tabBtn = document.querySelector('.tab[data-tab="reservas"]');
+      switchTab('reservas', tabBtn);
+      document.getElementById('res-client-pick').value = c.id;
+      document.getElementById('res-client').value = c.name;
+      document.getElementById('res-phone').value = c.phone || '';
+      if (c.notes && !document.getElementById('res-notes').value.trim()) {
+        document.getElementById('res-notes').value = c.notes;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderClients() {
+      const q = document.getElementById('cli-search').value.toLowerCase();
+      const list = [...state.clients]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .filter(c => !q || (c.name + ' ' + (c.phone || '') + ' ' + (c.notes || '')).toLowerCase().includes(q));
+      document.getElementById('cli-list').innerHTML = list.length ? list.map(c => {
+        const count = state.reservations.filter(r => r.client.toLowerCase() === c.name.toLowerCase()).length;
+        return `
+          <div class="item">
+            <div class="item-head">
+              <div>
+                <strong>${esc(c.name)}</strong> ${c.phone ? `<span class="muted">· ${esc(c.phone)}</span>` : ''}<br>
+                <span class="muted">${count} reserva${count === 1 ? '' : 's'} registrada${count === 1 ? '' : 's'}</span>
+              </div>
+              <div class="actions">
+                <button class="btn btn-wood btn-sm" onclick="reserveForClient('${c.id}')">Nueva reserva</button>
+                <button class="btn btn-outline btn-sm" onclick="editClient('${c.id}')">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteClient('${c.id}')">Eliminar</button>
+              </div>
+            </div>
+            ${c.notes ? `<div class="note-box">${esc(c.notes)}</div>` : ''}
+          </div>`;
+      }).join('') : '<p class="muted">Todavía no hay clientas guardadas.</p>';
+    }
+
+    function populateDressSelects() {
+      const opts = state.dresses.map(d => `<option value="${d.id}">${esc(d.name)} (${esc(d.size)} · ${eur(d.price)})</option>`).join('');
+      const resDress = document.getElementById('res-dress');
+      const prevRes = resDress.value;
+      resDress.innerHTML = opts || '<option value="">Añade un vestido primero</option>';
+      if (prevRes) resDress.value = prevRes;
+      if (!document.getElementById('res-id').value && resDress.value) onSelectDressPrice();
+
+      const calFilter = document.getElementById('cal-dress-filter');
+      const prevCal = calFilter.value;
+      calFilter.innerHTML = '<option value="">Todos los vestidos</option>' + opts;
+      if (prevCal) calFilter.value = prevCal;
+    }
+
+    function populateResColors(selectedColor = '') {
+      const d = state.dresses.find(x => x.id === document.getElementById('res-dress').value);
+      const sel = document.getElementById('res-color');
+      const cols = dressColors(d);
+      if (!cols.length) {
+        sel.innerHTML = '<option value="">Único / Sin especificar</option>';
+        return;
+      }
+      sel.innerHTML = cols.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+      if (selectedColor && cols.some(c => c.name === selectedColor)) {
+        sel.value = selectedColor;
+      }
+    }
+
+    function onSelectDressPrice() {
+      const d = state.dresses.find(x => x.id === document.getElementById('res-dress').value);
+      if (d) {
+        document.getElementById('res-price').value = d.price;
+        populateResColors();
+        updateResTotals();
+      }
+    }
+
+    function addColorRow(name = '', hex = '#C5A880') {
+      const div = document.createElement('div');
+      div.className = 'color-row';
+      div.innerHTML = `
+        <input class="col-name" placeholder="Nombre del color (ej: Verde esmeralda)" value="${esc(name)}" />
+        <input class="col-hex" type="color" value="${hex || '#C5A880'}" style="height:38px;padding:3px;" />
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove();">✕</button>
+      `;
+      document.getElementById('dress-colors-list').appendChild(div);
+    }
+
+    function getColorsFromForm() {
+      return [...document.querySelectorAll('#dress-colors-list .color-row')].map(row => ({
+        name: row.querySelector('.col-name').value.trim(),
+        hex: row.querySelector('.col-hex').value || '#C5A880'
+      })).filter(c => c.name);
+    }
+
+    function addAccRow(name = '', price = 0) {
+      const div = document.createElement('div');
+      div.className = 'acc-row';
+      div.innerHTML = `
+        <input class="acc-name" placeholder="Nombre del accesorio" value="${esc(name)}" />
+        <input class="acc-price" type="number" step="0.01" placeholder="0 €" value="${price}" oninput="updateResTotals()" />
+        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove();updateResTotals();">✕</button>
+      `;
+      document.getElementById('acc-list').appendChild(div);
+      updateResTotals();
+    }
+
+    function getAccFromForm() {
+      return [...document.querySelectorAll('#acc-list .acc-row')].map(row => ({
+        name: row.querySelector('.acc-name').value.trim(),
+        price: Number(row.querySelector('.acc-price').value) || 0
+      })).filter(a => a.name);
+    }
+
+    function updateResTotals() {
+      const price = Number(document.getElementById('res-price').value) || 0;
+      const acc = getAccFromForm().reduce((s, a) => s + a.price, 0);
+      const total = price + acc;
+      const paid = Number(document.getElementById('res-paid').value) || 0;
+      document.getElementById('res-total').value = eur(total);
+      document.getElementById('res-pending').value = eur(Math.max(0, total - paid));
+    }
+
+    function hasConflict(dressId, colorName, start, end, ignoreId) {
+      return state.reservations.find(r =>
+        !r.returned && r.id !== ignoreId && r.dressId === dressId &&
+        (r.colorName || '') === (colorName || '') &&
+        !(end < r.start || start > r.end)
+      );
+    }
+
+    function saveReservation(e) {
+      e.preventDefault();
+      const id = document.getElementById('res-id').value;
+      const dressId = document.getElementById('res-dress').value;
+      const colorName = document.getElementById('res-color').value;
+      const start = document.getElementById('res-start').value;
+      const end = document.getElementById('res-end').value;
+      if (end < start) return alert('La fecha de devolución no puede ser anterior a la de inicio.');
+      const conflict = hasConflict(dressId, colorName, start, end, id);
+      if (conflict) return alert(`Conflicto de fechas: ese vestido en color "${colorName || 'único'}" ya está reservado por ${conflict.client} (${conflict.start} a ${conflict.end}).`);
+
+      const clientName = document.getElementById('res-client').value.trim();
+      const clientPhone = document.getElementById('res-phone').value.trim();
+      upsertClientFromRes(clientName, clientPhone);
+
+      const data = {
+        id: id || uid(),
+        dressId,
+        colorName,
+        client: clientName,
+        phone: clientPhone,
+        start, end,
+        price: Number(document.getElementById('res-price').value) || 0,
+        accessories: getAccFromForm(),
+        paid: Number(document.getElementById('res-paid').value) || 0,
+        depositDate: document.getElementById('res-deposit-date').value,
+        finalDate: document.getElementById('res-final-date').value,
+        notes: document.getElementById('res-notes').value.trim(),
+        returned: id ? (state.reservations.find(r => r.id === id)?.returned || false) : false
+      };
+      if (id) {
+        const idx = state.reservations.findIndex(r => r.id === id);
+        state.reservations[idx] = data;
+      } else {
+        state.reservations.unshift(data);
+      }
+      resetResForm();
+      save();
+    }
+
+    function resetResForm() {
+      document.getElementById('res-form').reset();
+      document.getElementById('res-id').value = '';
+      document.getElementById('res-form-title').textContent = 'Nueva reserva';
+      document.getElementById('acc-list').innerHTML = '';
+      onSelectDressPrice();
+    }
+
+    function editReservation(id) {
+      const r = state.reservations.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('res-id').value = r.id;
+      document.getElementById('res-form-title').textContent = 'Editar reserva';
+      document.getElementById('res-dress').value = r.dressId;
+      populateResColors(r.colorName || '');
+      document.getElementById('res-client').value = r.client;
+      document.getElementById('res-phone').value = r.phone || '';
+      document.getElementById('res-start').value = r.start;
+      document.getElementById('res-end').value = r.end;
+      document.getElementById('res-price').value = r.price;
+      document.getElementById('acc-list').innerHTML = '';
+      (r.accessories || []).forEach(a => addAccRow(a.name, a.price));
+      document.getElementById('res-paid').value = r.paid || 0;
+      document.getElementById('res-deposit-date').value = r.depositDate || '';
+      document.getElementById('res-final-date').value = r.finalDate || '';
+      document.getElementById('res-notes').value = r.notes || '';
+      updateResTotals();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function markPaid(id) {
+      const r = state.reservations.find(x => x.id === id);
+      if (!r) return;
+      r.paid = calcTotal(r);
+      r.finalDate = todayStr();
+      save();
+    }
+
+    function toggleReturned(id) {
+      const r = state.reservations.find(x => x.id === id);
+      if (!r) return;
+      r.returned = !r.returned;
+      save();
+    }
+
+    function deleteReservation(id) {
+      if (!confirm('¿Eliminar esta reserva?')) return;
+      state.reservations = state.reservations.filter(r => r.id !== id);
+      save();
+    }
+
+    function cleanPhone(phone) {
+      let digits = (phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '49' + digits.slice(1);
+      else if (!digits.startsWith('49') && digits.length <= 11) digits = '49' + digits;
+      return digits;
+    }
+
+    function waMessage(r, type) {
+      const d = state.dresses.find(x => x.id === r.dressId);
+      const baseName = d ? d.name : 'dein Kleid';
+      const dName = r.colorName ? `${baseName} (${r.colorName})` : baseName;
+      const accTxt = (r.accessories && r.accessories.length) ? ` + Accessoires (${r.accessories.map(a => a.name).join(', ')})` : '';
+      const total = calcTotal(r);
+      const pending = Math.max(0, total - (Number(r.paid) || 0));
+      const pendTxt = pending > 0 ? ` Offener Betrag: ${eur(pending)}.` : ' Vollständig bezahlt.';
+
+      if (type === 'confirm') {
+        return `Hallo ${r.client}! Wir bestätigen deine Reservierung bei Elira Couture: ${dName}${accTxt} vom ${r.start} bis zum ${r.end}. Gesamtbetrag: ${eur(total)}.${pendTxt} Vielen Dank für dein Vertrauen!`;
+      }
+      if (type === 'return') {
+        return `Hallo ${r.client}! Eine kleine Erinnerung an die Rückgabe von ${dName}${accTxt} bei Elira Couture am ${r.end}.${pending > 0 ? ` Offener Betrag: ${eur(pending)}.` : ''} Vielen Dank!`;
+      }
+      return `Hallo ${r.client}! Wir schreiben dir von Elira Couture, um dich an den noch offenen Betrag von ${eur(pending)} für ${dName}${accTxt} (${r.start} bis ${r.end}) zu erinnern. Vielen Dank!`;
+    }
+
+    function openWA(id, type) {
+      const r = state.reservations.find(x => x.id === id);
+      if (!r) return;
+      const msg = waMessage(r, type);
+      const phone = cleanPhone(r.phone);
+      const url = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function copyWA(id, type) {
+      const r = state.reservations.find(x => x.id === id);
+      if (!r) return;
+      navigator.clipboard.writeText(waMessage(r, type)).then(() => alert('Mensaje copiado al portapapeles.'));
+    }
+
+    function statusBadge(r) {
+      if (r.returned) return '<span class="badge b-ok">Devuelta</span>';
+      const today = todayStr();
+      if (r.end < today) return '<span class="badge b-danger">Vencida</span>';
+      if (r.end === today) return '<span class="badge b-warn">Devuelve hoy</span>';
+      const diff = (new Date(r.end) - new Date(today)) / 86400000;
+      if (diff <= 2) return '<span class="badge b-warn">Próxima devolución</span>';
+      return '<span class="badge b-wood">Activa</span>';
+    }
+
+    function renderReservations() {
+      const q = document.getElementById('res-search').value.toLowerCase();
+      const f = document.getElementById('res-filter').value;
+      const today = todayStr();
+      const list = state.reservations.filter(r => {
+        const d = state.dresses.find(x => x.id === r.dressId);
+        const hay = [r.client, r.phone, r.colorName, r.notes, d?.name, ...(r.accessories || []).map(a => a.name)].join(' ').toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        const pending = calcTotal(r) - (Number(r.paid) || 0);
+        if (f === 'active') return !r.returned;
+        if (f === 'returned') return r.returned;
+        if (f === 'pending') return !r.returned && pending > 0.01;
+        if (f === 'due') return !r.returned && (new Date(r.end) - new Date(today)) / 86400000 <= 2;
+        return true;
+      });
+      document.getElementById('res-list').innerHTML = list.length ? list.map(r => {
+        const d = state.dresses.find(x => x.id === r.dressId);
+        const total = calcTotal(r);
+        const pending = Math.max(0, total - (Number(r.paid) || 0));
+        const colObj = dressColors(d).find(c => c.name === r.colorName);
+        const colTxt = r.colorName ? ` · <span class="swatch" style="background:${colObj ? colObj.hex : '#C5A880'}"></span>${esc(r.colorName)}` : '';
+        const accHtml = (r.accessories && r.accessories.length)
+          ? `<div class="muted"><strong>Accesorios:</strong> ${r.accessories.map(a => esc(a.name) + (a.price ? ` (${eur(a.price)})` : ' (0 €)')).join(', ')}</div>`
+          : '';
+        return `
+          <div class="item">
+            <div class="item-head">
+              <div>
+                <strong>${esc(r.client)}</strong> ${r.phone ? `<span class="muted">· ${esc(r.phone)}</span>` : ''}<br>
+                <span class="muted">${d ? `${esc(d.name)} (${esc(d.size)})` : 'Vestido eliminado'}${colTxt} · <strong>${r.start} → ${r.end}</strong></span>
+              </div>
+              <div>${statusBadge(r)}</div>
+            </div>
+            ${accHtml}
+            <div class="muted">
+              Total: <span class="money">${eur(total)}</span> · Pagado: <span class="money">${eur(r.paid)}</span> · Pendiente: <span class="money" style="color:${pending > 0 ? 'var(--danger)' : 'var(--ok)'}">${eur(pending)}</span>
+              ${r.depositDate ? ` · Señal: ${r.depositDate}` : ''}${r.finalDate ? ` · Pago final: ${r.finalDate}` : ''}
+            </div>
+            ${r.notes ? `<div class="note-box">${esc(r.notes)}</div>` : ''}
+            <div class="actions">
+              <button class="btn btn-outline btn-sm" onclick="openNoteModal('${r.id}')">${r.notes ? 'Editar nota' : '+ Añadir nota'}</button>
+              ${pending > 0 ? `<button class="btn btn-wood btn-sm" onclick="markPaid('${r.id}')">Marcar pagado</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="toggleReturned('${r.id}')">${r.returned ? 'Reabrir' : 'Marcar devuelto'}</button>
+              <button class="btn btn-outline btn-sm" onclick="openWA('${r.id}','confirm')">WA Confirmación</button>
+              <button class="btn btn-outline btn-sm" onclick="openWA('${r.id}','return')">WA Devolución</button>
+              ${pending > 0 ? `<button class="btn btn-outline btn-sm" onclick="openWA('${r.id}','payment')">WA Pago</button>` : ''}
+              <button class="btn btn-outline btn-sm" onclick="copyWA('${r.id}','return')">Copiar msg</button>
+              <button class="btn btn-outline btn-sm" onclick="editReservation('${r.id}')">Editar</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteReservation('${r.id}')">Eliminar</button>
+            </div>
+          </div>`;
+      }).join('') : '<p class="muted">No hay reservas que coincidan.</p>';
+    }
+
+    function openNoteModal(id) {
+      const r = state.reservations.find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('modal-res-id').value = id;
+      document.getElementById('modal-note-text').value = r.notes || '';
+      document.getElementById('note-modal').classList.add('open');
+    }
+    function closeNoteModal() { document.getElementById('note-modal').classList.remove('open'); }
+    function saveQuickNote() {
+      const r = state.reservations.find(x => x.id === document.getElementById('modal-res-id').value);
+      if (r) { r.notes = document.getElementById('modal-note-text').value.trim(); save(); }
+      closeNoteModal();
+    }
+
+    function saveDress(e) {
+      e.preventDefault();
+      const id = document.getElementById('dress-id').value;
+      const colors = getColorsFromForm();
+      const data = {
+        id: id || uid(),
+        name: document.getElementById('dress-name').value.trim(),
+        type: document.getElementById('dress-type').value,
+        colors,
+        size: document.getElementById('dress-size').value,
+        price: Number(document.getElementById('dress-price').value) || 0
+      };
+      if (id) {
+        const idx = state.dresses.findIndex(d => d.id === id);
+        state.dresses[idx] = data;
+      } else {
+        state.dresses.unshift(data);
+      }
+      resetDressForm();
+      save();
+    }
+
+    function resetDressForm() {
+      document.getElementById('dress-form').reset();
+      document.getElementById('dress-id').value = '';
+      document.getElementById('dress-form-title').textContent = 'Añadir vestido';
+      document.getElementById('dress-price').value = 50;
+      document.getElementById('dress-colors-list').innerHTML = '';
+    }
+
+    function editDress(id) {
+      const d = state.dresses.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('dress-id').value = d.id;
+      document.getElementById('dress-form-title').textContent = 'Editar vestido';
+      document.getElementById('dress-name').value = d.name;
+      document.getElementById('dress-type').value = d.type;
+      document.getElementById('dress-size').value = d.size;
+      document.getElementById('dress-price').value = d.price;
+      document.getElementById('dress-colors-list').innerHTML = '';
+      dressColors(d).forEach(c => addColorRow(c.name, c.hex));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteDress(id) {
+      if (!confirm('¿Eliminar este vestido del inventario?')) return;
+      state.dresses = state.dresses.filter(d => d.id !== id);
+      save();
+    }
+
+    function renderDresses() {
+      const q = document.getElementById('dress-search').value.toLowerCase();
+      const s = document.getElementById('dress-filter-size').value;
+      const p = document.getElementById('dress-filter-price').value;
+      const list = state.dresses.filter(d => {
+        const colNames = dressColors(d).map(c => c.name).join(' ');
+        if (q && !(d.name + ' ' + colNames + ' ' + d.type).toLowerCase().includes(q)) return false;
+        if (s && d.size !== s) return false;
+        if (p && String(d.price) !== p) return false;
+        return true;
+      });
+      document.getElementById('dress-list').innerHTML = list.length ? list.map(d => {
+        const cols = dressColors(d);
+        const colsHtml = cols.length
+          ? cols.map(c => `<span class="color-pill"><span class="swatch" style="background:${c.hex}"></span>${esc(c.name)}</span>`).join('')
+          : '<span class="muted">Sin colores añadidos</span>';
+        return `
+          <div class="item">
+            <div class="item-head">
+              <div>
+                <strong>${esc(d.name)}</strong> <span class="badge b-wood">${esc(d.type)}</span><br>
+                <span class="muted">Talla: ${esc(d.size)} · Tarifa: <strong>${eur(d.price)}</strong></span>
+                <div style="margin-top:4px;">${colsHtml}</div>
+              </div>
+              <div class="actions">
+                <button class="btn btn-outline btn-sm" onclick="editDress('${d.id}')">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteDress('${d.id}')">Eliminar</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('') : '<p class="muted">No hay vestidos que coincidan.</p>';
+    }
+
+    function changeMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      document.getElementById('cal-title').textContent = `${months[calMonth]} ${calYear}`;
+      const filterDress = document.getElementById('cal-dress-filter').value;
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const offset = (firstDay + 6) % 7;
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const dows = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < offset; i++) html += `<div class="cal-day empty"></div>`;
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const hits = state.reservations.filter(r => !r.returned && (!filterDress || r.dressId === filterDress) && r.start <= dateStr && r.end >= dateStr);
+        const isRet = hits.some(r => r.end === dateStr);
+        const cls = hits.length ? (isRet ? 'cal-day ret' : 'cal-day busy') : 'cal-day';
+        html += `<div class="${cls}" onclick="showDayDetail('${dateStr}')"><div class="num">${day}</div>${hits.slice(0,2).map(r => `<span class="cal-dot">${esc(r.client)}${r.colorName ? ` (${esc(r.colorName)})` : ''}</span>`).join('')}${hits.length > 2 ? `<span class="cal-dot">+${hits.length - 2} más</span>` : ''}</div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+    }
+
+    function showDayDetail(dateStr) {
+      const filterDress = document.getElementById('cal-dress-filter').value;
+      const hits = state.reservations.filter(r => !r.returned && (!filterDress || r.dressId === filterDress) && r.start <= dateStr && r.end >= dateStr);
+      const box = document.getElementById('cal-detail');
+      box.style.display = 'block';
+      if (!hits.length) {
+        box.innerHTML = `<h3>${dateStr}</h3><p class="muted">Día libre — sin reservas activas.</p>`;
+        return;
+      }
+      box.innerHTML = `<h3>Reservas del ${dateStr}</h3>` + hits.map(r => {
+        const d = state.dresses.find(x => x.id === r.dressId);
+        return `
+          <div class="item" style="margin-bottom:8px;">
+            <div><strong>${esc(r.client)}</strong> — ${d ? esc(d.name) : 'Vestido'}${r.colorName ? ` (${esc(r.colorName)})` : ''} (${r.start} → ${r.end})</div>
+            ${r.notes ? `<div class="note-box">${esc(r.notes)}</div>` : ''}
+            <div class="actions">
+              <button class="btn btn-outline btn-sm" onclick="openNoteModal('${r.id}')">${r.notes ? 'Editar nota' : '+ Añadir nota'}</button>
+              <button class="btn btn-outline btn-sm" onclick="openWA('${r.id}','return')">WA Devolución</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `elira-couture-respaldo-${todayStr()}.json`;
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed.dresses && parsed.reservations) {
+            state = parsed;
+            normalizeData();
+            save();
+            alert('Respaldo importado correctamente.');
+          }
+        } catch { alert('Archivo JSON no válido.'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      renderKPIs();
+      populateClientSelect();
+      populateDressSelects();
+      renderDresses();
+      renderClients();
+      renderReservations();
+      renderCalendar();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
