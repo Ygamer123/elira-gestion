@@ -472,14 +472,16 @@
 
   <script>
     const KEY = 'elira_couture_data_v2';
-    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
-      dresses: [
-        { id: 'd1', name: 'Takshita Marfil y Oro', type: 'Takshita', colors: [{ name: 'Marfil dorado', hex: '#E8DFCA' }, { name: 'Verde esmeralda', hex: '#0E6B4B' }], size: 'Estándar', price: 70 },
-        { id: 'd2', name: 'Caftán Negro Minimal', type: 'Caftán', colors: [{ name: 'Negro', hex: '#1A1A1A' }, { name: 'Burdeos', hex: '#6E1D2C' }], size: 'Pequeña (S)', price: 50 }
-      ],
-      reservations: [],
-      clients: []
-    };
+    // Inventario de Elira (respaldo del 22-12-2026). Solo vestidos: ni clientas ni reservas.
+    const INVENTARIO = [{"id": "id_1797911282634_weqm", "name": "Shirine", "type": "Takshita", "colors": [{"name": "Petrol", "hex": "#228787"}, {"name": "Beige", "hex": "#f7e7c6"}, {"name": "Rosa", "hex": "#e6d3e8"}, {"name": "Marron", "hex": "#8f6638"}, {"name": "Marino", "hex": "#171b4f"}], "size": "Estándar", "price": 60}, {"id": "id_1797910220615_ab71", "name": "Dilara", "type": "Takshita", "colors": [{"name": "Beige", "hex": "#fad6ac"}, {"name": "Agua", "hex": "#86c4a8"}, {"name": "Olive", "hex": "#708c2e"}, {"name": "Negro", "hex": "#000000"}], "size": "Estándar", "price": 60}, {"id": "id_1797909976609_n88b", "name": "Organza pedrería", "type": "Takshita", "colors": [{"name": "Blanco", "hex": "#ffffff"}, {"name": "Kiwi", "hex": "#8aba47"}, {"name": "Petrol", "hex": "#227357"}, {"name": "Beige", "hex": "#fce0c7"}, {"name": "Rojo", "hex": "#ff0000"}, {"name": "Verde", "hex": "#00631c"}], "size": "Estándar", "price": 60}, {"id": "id_1797909935073_5mur", "name": "Aya", "type": "Takshita", "colors": [{"name": "Nude", "hex": "#edbe95"}, {"name": "Turquesa", "hex": "#18f5e6"}], "size": "Estándar", "price": 70}, {"id": "id_1797909660896_r89c", "name": "Sabrine", "type": "Takshita", "colors": [{"name": "Blanco", "hex": "#ffffff"}, {"name": "Turquesa", "hex": "#92fcf4"}, {"name": "Verde", "hex": "#15823d"}, {"name": "Petrol", "hex": "#227d77"}, {"name": "Fucsia", "hex": "#f21be0"}], "size": "Estándar", "price": 60}, {"id": "id_1797909557729_ejy0", "name": "Dirka", "type": "Takshita", "colors": [{"name": "Kiwi", "hex": "#bec253"}, {"name": "Hueso", "hex": "#fffbde"}, {"name": "Lila", "hex": "#ccd5f0"}, {"name": "Botella", "hex": "#256b1f"}, {"name": "Fucsia", "hex": "#cf0c9b"}], "size": "Estándar", "price": 60}, {"id": "id_1797909324682_6ulg", "name": "Maryam", "type": "Takshita", "colors": [{"name": "Cielo", "hex": "#78bdd6"}, {"name": "Marron", "hex": "#c5a880"}, {"name": "Rosa", "hex": "#edbee0"}, {"name": "Gris", "hex": "#7a7a7a"}, {"name": "Kiwi", "hex": "#ab9f37"}], "size": "Estándar", "price": 70}, {"id": "id_1797908935268_ed4z", "name": "Ibtissam", "type": "Takshita", "colors": [{"name": "Beige", "hex": "#f9fad7"}, {"name": "Rosa", "hex": "#f5ced7"}, {"name": "Agua", "hex": "#99f2c5"}, {"name": "Gris", "hex": "#b8b8b8"}, {"name": "Marino", "hex": "#142a6e"}], "size": "Estándar", "price": 70}];
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || { dresses: INVENTARIO, reservations: [], clients: [] };
+    // Quita los dos vestidos de ejemplo si este aparato los guardó y ninguna reserva los usa.
+    const EJEMPLO = ['d1', 'd2'];
+    if ((state.dresses || []).some(d => EJEMPLO.includes(d.id)) && !(state.reservations || []).some(r => EJEMPLO.includes(r.dressId))) {
+      const propios = state.dresses.filter(d => !EJEMPLO.includes(d.id));
+      state.dresses = propios.concat(INVENTARIO.filter(x => !propios.some(p => p.id === x.id)));
+      localStorage.setItem(KEY, JSON.stringify(state));
+    }
 
     function normalizeData() {
       (state.dresses || []).forEach(d => {
